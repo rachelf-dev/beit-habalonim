@@ -1,0 +1,64 @@
+// Developer Header
+// HE: קובץ משתני העיצוב היחיד של האתר; הערכים נלקחים מגוף design/DESIGN.md.
+// HE: משמש את כל הרכיבים; אין קריאות API.
+// EN: The single design-tokens file; values come from the prose of design/DESIGN.md.
+// EN: Used by every component; no API calls.
+
+:root {
+  // Surfaces
+  --color-page-bg: #fffbf7;
+  --color-surface: #fff;
+  --color-surface-tint: #fff7f0;
+
+  // Text
+  --color-text-primary: #2b2d42;
+  --color-text-secondary: #5a5d75;
+  --color-text-gold: #8a6234;
+
+  // Actions and accents
+  --color-action-primary: #c93f5b;
+  --color-action-primary-hover: #b03049;
+  --color-accent-coral: #e85d75; // decorative only, never text
+  --color-accent-gold: #d4a373; // decorative only, never text
+
+  // Structure and states
+  --color-border-soft: #e8dfd8;
+  --color-disabled-bg: #f0ece9;
+  --color-out-of-stock-text: #5f6170; // SPEC 2: not #9496A1, for contrast
+  --color-success: #2e7d32;
+  --color-warning: #d97706; // icons and backgrounds only, never text
+  --color-error: #d32f2f;
+
+  // Typography
+  --font-family: 'Rubik', system-ui, sans-serif;
+
+  // Spacing
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+  --margin: 1rem;
+  --gutter: 1rem;
+
+  // Radii
+  --radius-base: 0.5rem;
+  --radius-container: 1rem;
+  --radius-specialty: 1.5rem;
+  --radius-pill: 9999px;
+
+  // Elevation
+  --shadow-card: 0 4px 16px -2px rgb(43 45 66 / 5%), 0 1px 3px 0 rgb(43 45 66 / 3%);
+  --shadow-hover: 0 12px 28px -4px rgb(201 63 91 / 8%), 0 4px 10px -1px rgb(43 45 66 / 4%);
+  --shadow-overlay: 0 16px 36px -6px rgb(43 45 66 / 12%);
+
+  @media (width >= 641px) {
+    --margin: 2rem;
+    --gutter: 1.5rem;
+  }
+
+  @media (width >= 1025px) {
+    --margin: 3rem;
+    --gutter: 2rem;
+  }
+}
