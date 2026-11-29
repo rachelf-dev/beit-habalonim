@@ -46,7 +46,7 @@ Core tables:
 - product_images (id, product_id, r2_url, display_order)
 - product_option_groups (id, product_id, group_name, is_required, display_order)
 - product_options (id, group_id, option_value, price_delta, display_order)
-- orders (id, user_id, status, delivery_type, shipping_address, requested_datetime, shipping_fee_snapshot, total_amount, terms_accepted_at, payment_info, created_at, updated_at)
+- orders (id, user_id, status, delivery_type, shipping_address, requested_datetime, shipping_fee_snapshot, total_amount, customer_name_snapshot, contact_phone nullable in E.164 format (required for delivery orders, enforced at checkout in Task 8), terms_accepted_at, payment_info, created_at, updated_at)
 - order_items (id, order_id, product_id, product_name_snapshot, selected_options_snapshot, custom_text, quantity, unit_price_snapshot)
 - order_status_history (id, order_id, from_status, to_status, changed_by, created_at)
 - order_messages (id, order_id, sender, message_text, attachment_r2_url, file_type, created_at)
@@ -55,7 +55,7 @@ Core tables:
 
 Requirements:
 1. Use Numeric for all money columns and timezone-aware timestamps.
-2. Status is an enum with exactly the values and allowed transitions in SPEC section 6. Put the transition rules in one function that the rest of the code must use.
+2. Status is an enum with exactly the values and allowed transitions in SPEC section 6. "Ready for pickup" (`ready_for_pickup`) and "out for delivery" (`out_for_delivery`) are two statuses, each allowed only for its own `delivery_type`. Put the transition rules in one function that the rest of the code must use.
 3. Order creation must save a rigid snapshot of product names, selected options and prices, so that later catalog changes never alter past orders.
 4. Add indexes for the common lookups (user email and phone, orders by status and date, products by category).
 5. Add a seed script with a few categories, products and options for development.
@@ -166,7 +166,7 @@ Implement the cart, the checkout and the order request.
 Requirements:
 1. Only logged-in customers can place an order. If the customer is not logged in, show the login modal in place and continue the checkout afterwards.
 2. The cart holds product ids, selected options, custom text and quantity. It never holds prices. On every view and on submit, the server recomputes all prices with the pricing function.
-3. Checkout: delivery type (local pickup or flat-rate local delivery, with the fee from `store_settings`), a free requested date and time (must be in the future, Asia/Jerusalem), the customer's full name (asked here if the account has none yet, then saved on the account), contact details, and a mandatory checkbox for terms and privacy policy (save the time of acceptance).
+3. Checkout: delivery type (local pickup or flat-rate local delivery, with the fee from `store_settings`), a free requested date and time (must be in the future, Asia/Jerusalem), the customer's full name (asked here if the account has none yet, then saved on the account and copied to `orders.customer_name_snapshot`), contact details (`orders.contact_phone`, required for delivery orders), and a mandatory checkbox for terms and privacy policy (save the time of acceptance).
 4. Submitting creates an order with status "pending approval" without payment, saves the full snapshot of items, options, custom text and prices, writes the first status history row, and notifies the admin (new order request).
 5. Show the customer the confirmation message from SPEC 5.6 (request sent for availability approval; call the store if there is no response).
 6. Order history page for the customer: list and detail of their own orders only.
@@ -223,7 +223,7 @@ Requirements:
 3. Approve: the admin pastes the Bit payment link or the payment details (the system does not generate a Bit link). Save them on the order (`payment_info`), move the order to "approved, awaiting payment", and send the customer a message with them. Local pickup customers may pay cash in the store.
 4. Reject: moves the order to "cancelled" with an explanation that is also posted in the order chat.
 5. Manual payment confirmation: after the admin confirms the Bit transfer (or cash), the order moves to "paid, in preparation". The admin is notified of payment events.
-6. Later statuses: ready for pickup or out for delivery, then completed. Unpaid orders are never cancelled automatically; the admin cancels manually.
+6. Later statuses: ready for pickup (pickup orders only) or out for delivery (delivery orders only), then completed. Unpaid orders are never cancelled automatically; the admin cancels manually.
 
 Definition of done: tests cover every allowed transition, rejection of every forbidden transition, history rows, and notification triggers.
 ```

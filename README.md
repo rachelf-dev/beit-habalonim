@@ -10,13 +10,20 @@ Online store for helium balloons and pralines (Hebrew, RTL). Product spec: `SPEC
 ## Setup
 1. Copy `.env.example` to `.env` and fill in the values (never commit `.env`).
 2. Start local services: `docker compose up -d` (PostgreSQL on 5432, Mailpit UI on http://localhost:8025).
+3. Create the database schema: `cd backend && uv run alembic upgrade head`.
+4. Load development data (categories, sample products, store settings; safe to run again): `cd backend && uv run python -m app.scripts.seed`.
+
+## Database migrations
+- Apply: `uv run alembic upgrade head`. Roll back everything: `uv run alembic downgrade base`.
+- After changing a model in `backend/app/models/`: `uv run alembic revision --autogenerate -m "<what changed>"`, review the generated file, fill in its Developer Header, then run `uv run alembic check` (it must report no new operations).
+- Tests rebuild the schema in the separate `beit_habalonim_test` database (`TEST_DATABASE_URL`), so they need Docker running.
 
 ## Run
 - Backend: `cd backend && uv run uvicorn app.main:app --reload` (http://localhost:8000, health: `/api/health`, API docs: `/docs`).
 - Frontend: `cd frontend && npm install && npm run dev` (http://localhost:5173, `/api` is proxied to the backend).
 
 ## Test and lint
-- Backend: `cd backend && uv run pytest && uv run ruff check . && uv run ruff format --check . && uv run mypy app`
+- Backend: `cd backend && uv run pytest && uv run ruff check . && uv run ruff format --check . && uv run mypy app alembic tests`
 - Frontend: `cd frontend && npm run test && npm run lint && npm run build`
 
 ## Layout
