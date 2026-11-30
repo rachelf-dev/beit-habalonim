@@ -12,7 +12,12 @@ from pathlib import Path
 import pytest
 from alembic import command
 from alembic.config import Config
-from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
+from sqlalchemy.ext.asyncio import (
+    AsyncConnection,
+    AsyncSession,
+    async_sessionmaker,
+    create_async_engine,
+)
 from sqlalchemy.pool import NullPool
 
 from app.core.config import get_settings
@@ -43,17 +48,33 @@ def migrated_db(test_database_url: str) -> str:
 
 
 @pytest.fixture
-async def session(migrated_db: str) -> AsyncIterator[AsyncSession]:
-    """A session inside an outer transaction that is always rolled back."""
+async def connection(migrated_db: str) -> AsyncIterator[AsyncConnection]:
+    """One connection inside an outer transaction that is always rolled back."""
     engine = create_async_engine(migrated_db, poolclass=NullPool)
-    async with engine.connect() as connection:
-        transaction = await connection.begin()
-        db_session = AsyncSession(
-            bind=connection, join_transaction_mode="create_savepoint", expire_on_commit=False
-        )
+    async with engine.connect() as conn:
+        transaction = await conn.begin()
         try:
-            yield db_session
+            yield conn
         finally:
-            await db_session.close()
             await transaction.rollback()
     await engine.dispose()
+
+
+@pytest.fixture
+def sessionmaker(connection: AsyncConnection) -> async_sessionmaker[AsyncSession]:
+    """Sessions bound to the test connection; their commits become savepoints."""
+    return async_sessionmaker(
+        bind=connection, join_transaction_mode="create_savepoint", expire_on_commit=False
+    )
+
+
+@pytest.fixture
+async def session(
+    sessionmaker: async_sessionmaker[AsyncSession],
+) -> AsyncIterator[AsyncSession]:
+    """A session inside an outer transaction that is always rolled back."""
+    db_session = sessionmaker()
+    try:
+        yield db_session
+    finally:
+        await db_session.close()

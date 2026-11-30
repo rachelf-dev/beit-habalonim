@@ -31,6 +31,7 @@ EXPECTED_TABLES = {
     "order_status_history",
     "order_messages",
     "notification_log",
+    "notification_outbox",
     "store_settings",
 }
 

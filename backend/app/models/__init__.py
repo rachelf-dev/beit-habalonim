@@ -8,7 +8,7 @@ EN: Used by migrations and the rest of the backend; no endpoints.
 from app.models.admins import Admin
 from app.models.auth import LoginCode
 from app.models.catalog import Category, Product, ProductImage, ProductOption, ProductOptionGroup
-from app.models.notifications import NotificationLog
+from app.models.notifications import NotificationLog, NotificationOutbox
 from app.models.orders import Order, OrderItem, OrderMessage, OrderStatusHistory
 from app.models.settings import StoreSettings
 from app.models.users import User
@@ -18,6 +18,7 @@ __all__ = [
     "Category",
     "LoginCode",
     "NotificationLog",
+    "NotificationOutbox",
     "Order",
     "OrderItem",
     "OrderMessage",

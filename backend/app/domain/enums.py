@@ -41,6 +41,20 @@ class MessageSender(StrEnum):
 
 
 class NotificationStatus(StrEnum):
+    """Status of a notification_log attempt and of a notification_outbox row."""
+
     PENDING = "pending"
     SENT = "sent"
     FAILED = "failed"
+
+
+class NotificationType(StrEnum):
+    """Every transactional message the system sends. No marketing content."""
+
+    LOGIN_CODE = "login_code"
+    NEW_ORDER = "new_order"
+    ORDER_APPROVED = "order_approved"
+    PAYMENT_RECEIVED = "payment_received"
+    ORDER_STATUS_CHANGED = "order_status_changed"
+    CHAT_MESSAGE_TO_CUSTOMER = "chat_message_to_customer"
+    CHAT_MESSAGE_TO_ADMIN = "chat_message_to_admin"
