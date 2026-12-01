@@ -35,6 +35,13 @@ class Settings(BaseSettings):
     login_code_max_per_identifier_per_hour: int = 5
     login_code_max_per_ip_per_hour: int = 20
 
+    # Admin password login (SPEC 6).
+    admin_password_min_length: int = 16
+    admin_login_max_attempts: int = 5
+    admin_lockout_minutes: int = 15
+    admin_login_max_failures_per_ip_per_hour: int = 20
+    admin_session_lifetime_hours: int = 24
+
     # Email ("smtp", or "fake" for development and tests).
     email_provider: str = "smtp"
     smtp_host: str = "localhost"
@@ -50,7 +57,8 @@ class Settings(BaseSettings):
     whatsapp_api_key: str = ""
     whatsapp_phone_number_id: str = ""
 
-    # Notifications to the admin go to both of these.
+    # Notifications to the admin go to both of these. ADMIN_EMAIL is also the default login email
+    # of `python -m app.scripts.create_admin`.
     admin_email: str = ""
     admin_whatsapp_phone: str = ""
 

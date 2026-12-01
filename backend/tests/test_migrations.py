@@ -20,6 +20,7 @@ from tests.conftest import alembic_config
 EXPECTED_TABLES = {
     "users",
     "admins",
+    "admin_login_attempts",
     "login_codes",
     "categories",
     "products",

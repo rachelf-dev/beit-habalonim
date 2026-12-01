@@ -11,10 +11,7 @@ EN: CSRF, saving the name and logout. Tests POST /api/auth/request-code,
 EN: POST /api/auth/verify-code, POST /api/auth/logout, GET /api/auth/me and PATCH /api/auth/me.
 """
 
-from collections.abc import AsyncIterator, Callable, Iterator
-from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
-from typing import Any
 
 import httpx
 import pytest
@@ -26,72 +23,16 @@ from app.api.deps import NOT_LOGGED_IN, REQUEST_NOT_VERIFIED
 from app.auth import codes
 from app.auth.codes import CodeRejection
 from app.auth.sessions import CSRF_COOKIE, CSRF_HEADER, SESSION_COOKIE, issue_session
-from app.core.config import Settings, get_settings
-from app.db.session import get_session
 from app.domain.enums import Channel, NotificationType
-from app.main import create_app
 from app.models.auth import LoginCode
 from app.models.notifications import NotificationOutbox
 from app.models.users import User
+from tests.conftest import ClientFactory, make_settings
 
 PHONE_INPUT = "054-123 4567"
 PHONE = "+972541234567"
 EMAIL_INPUT = "Dana.Levi@Example.COM"
 EMAIL = "dana.levi@example.com"
-ORIGIN = "http://localhost:5173"
-
-ClientFactory = Callable[..., Any]
-
-
-def make_settings(**overrides: Any) -> Settings:
-    values: dict[str, Any] = {
-        "secret_key": "test-secret-key-that-is-long-enough-1234567890",
-        "session_cookie_secure": True,
-        "cors_origins": ORIGIN,
-        "login_code_ttl_minutes": 10,
-        "login_code_max_attempts": 3,
-        "login_code_resend_cooldown_seconds": 0,
-        "login_code_max_per_identifier_per_hour": 5,
-        "login_code_max_per_ip_per_hour": 20,
-        "admin_email": "",
-        "admin_whatsapp_phone": "",
-    }
-    values.update(overrides)
-    return Settings(**values)
-
-
-@pytest.fixture
-def client_factory(
-    sessionmaker: async_sessionmaker[AsyncSession],
-) -> Iterator[ClientFactory]:
-    """Builds an HTTPS test client whose requests use the test transaction and given settings."""
-
-    @asynccontextmanager
-    async def factory(
-        ip: str = "203.0.113.10", **overrides: Any
-    ) -> AsyncIterator[httpx.AsyncClient]:
-        app = create_app()
-        settings = make_settings(**overrides)
-
-        async def session_override() -> AsyncIterator[AsyncSession]:
-            async with sessionmaker() as db_session:
-                yield db_session
-
-        app.dependency_overrides[get_session] = session_override
-        app.dependency_overrides[get_settings] = lambda: settings
-        transport = httpx.ASGITransport(app=app, client=(ip, 50000))
-        async with httpx.AsyncClient(
-            transport=transport, base_url="https://testserver", headers={"Origin": ORIGIN}
-        ) as client:
-            yield client
-
-    yield factory
-
-
-@pytest.fixture
-async def client(client_factory: ClientFactory) -> AsyncIterator[httpx.AsyncClient]:
-    async with client_factory() as test_client:
-        yield test_client
 
 
 # ----- Helpers ------------------------------------------------------------------------------

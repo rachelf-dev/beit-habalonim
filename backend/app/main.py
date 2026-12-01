@@ -1,10 +1,12 @@
 """Developer Header
 HE: נקודת הכניסה של שרת FastAPI; יוצרת את האפליקציה, מחברת את הנתבים, מחזירה שגיאות קלט בעברית
 HE: ומפעילה ועוצרת את עובד ההתראות ב-lifespan.
-HE: מחברת את GET /api/health ואת /api/auth/* (התחברות לקוחות), ובמשימות הבאות את שאר נקודות הקצה.
+HE: מחברת את GET /api/health, את /api/auth/* (התחברות לקוחות) ואת /api/admin/* (ממשק הניהול),
+HE: ובמשימות הבאות את שאר נקודות הקצה.
 EN: FastAPI entry point; creates the app, mounts the routers, returns input errors in Hebrew, and
-EN: starts and stops the notification worker in the lifespan. Mounts GET /api/health and
-EN: /api/auth/* (customer login) now, and the remaining endpoints in later tasks.
+EN: starts and stops the notification worker in the lifespan. Mounts GET /api/health,
+EN: /api/auth/* (customer login) and /api/admin/* (admin panel) now, and the remaining endpoints in
+EN: later tasks.
 """
 
 from collections.abc import AsyncIterator
@@ -14,7 +16,7 @@ from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from app.api import auth, health
+from app.api import admin, auth, health
 from app.core.config import get_settings, require_secret_key
 from app.db.session import get_sessionmaker
 from app.notifications.providers.factory import build_providers
@@ -50,6 +52,7 @@ def create_app() -> FastAPI:
     app.add_exception_handler(RequestValidationError, validation_error_handler)
     app.include_router(health.router)
     app.include_router(auth.router)
+    app.include_router(admin.router)
     return app
 
 

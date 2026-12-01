@@ -5,7 +5,7 @@ EN: Imports every database model so Alembic and SQLAlchemy see all tables.
 EN: Used by migrations and the rest of the backend; no endpoints.
 """
 
-from app.models.admins import Admin
+from app.models.admins import Admin, AdminLoginAttempt
 from app.models.auth import LoginCode
 from app.models.catalog import Category, Product, ProductImage, ProductOption, ProductOptionGroup
 from app.models.notifications import NotificationLog, NotificationOutbox
@@ -15,6 +15,7 @@ from app.models.users import User
 
 __all__ = [
     "Admin",
+    "AdminLoginAttempt",
     "Category",
     "LoginCode",
     "NotificationLog",

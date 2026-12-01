@@ -32,4 +32,9 @@ Format:
 ## Test client sent an old session cookie after a new login
 - **Description:** In the logout test, a new login after a hand-set cookie still got 401 from `/api/auth/me`.
 - **Cause:** `client.cookies.set(name, value)` stores the cookie with no domain. The server's `Set-Cookie` is stored separately under `testserver`, so the httpx jar held two `bh_session` cookies and sent both. The server read the stale one.
-- **Solution:** Call `client.cookies.clear()` before a test logs in again after setting a cookie by hand (or set it with `domain="testserver"`).
+- **Solution:** Call `client.cookies.clear()` before a test logs in again after setting a cookie by hand, or set it with `domain="testserver.local"` so it replaces the server's cookie. Not `domain="testserver"`: the standard cookie jar stores a dotless host as `testserver.local`, so a cookie set for `testserver` is never sent, and a test that expects 401 passes without testing anything.
+
+## FastAPI 0.165 no longer lists included routes in `app.routes`
+- **Description:** The admin role test walked `app.routes` to find every `/api/admin` endpoint and found none.
+- **Cause:** FastAPI 0.165 keeps an included router as one private `_IncludedRouter` entry instead of copying its routes into `app.routes`.
+- **Solution:** List endpoints from the public OpenAPI schema (`app.openapi()["paths"]`), as `tests/test_admin_auth.py` does. Do not rely on `app.routes` or FastAPI's private routing classes. An endpoint with `include_in_schema=False` is missing from that list, so admin endpoints stay in the schema.

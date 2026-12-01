@@ -33,6 +33,13 @@ Online store for helium balloons and pralines (Hebrew, RTL). Product spec: `SPEC
 - Limits (code lifetime, wrong attempts, resend cooldown, codes per identifier and per IP per hour) are `LOGIN_CODE_*` settings in `.env`.
 - Development: an email code arrives in Mailpit, and a phone code is printed in the backend log by the fake WhatsApp provider.
 
+## Admin login
+- There is one admin and no registration. Create it with `cd backend && uv run python -m app.scripts.create_admin` (the email defaults to `ADMIN_EMAIL`, or pass `--email`). It asks for the password twice; for a non-interactive run set `ADMIN_INITIAL_PASSWORD` in the shell for that command only. The password needs at least `ADMIN_PASSWORD_MIN_LENGTH` (16) characters. The script refuses to create a second admin.
+- Forgot the password, or locked out: `uv run python -m app.scripts.create_admin --reset-password`. It replaces the password, clears the lockout and ends every admin session.
+- `POST /api/admin/auth/login` (email and password), `POST /api/admin/auth/logout`, `GET /api/admin/auth/me`. The session is a JWT in the HttpOnly `bh_admin_session` cookie (24 hours by default), separate from the customer cookie. Admin POST/PATCH/PUT/DELETE requests must send the `bh_admin_csrf` cookie's value in the `X-CSRF-Token` header.
+- 5 failed logins lock the account for 15 minutes, and an IP is limited to 20 failed logins per hour (`ADMIN_LOGIN_*` and `ADMIN_LOCKOUT_MINUTES` in `.env`).
+- Every admin endpoint is mounted through `protected_router` in `backend/app/api/admin/__init__.py`, which requires an admin session. Add new admin routers there.
+
 ## Test and lint
 - Backend: `cd backend && uv run pytest && uv run ruff check . && uv run ruff format --check . && uv run mypy app alembic tests`
 - Frontend: `cd frontend && npm run test && npm run lint && npm run build`
