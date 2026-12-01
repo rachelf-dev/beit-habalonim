@@ -23,6 +23,7 @@ class User(Base):
         CheckConstraint("email IS NOT NULL OR whatsapp_phone IS NOT NULL", name="has_identifier"),
         CheckConstraint(f"whatsapp_phone ~ '{E164_REGEX}'", name="phone_e164"),
         CheckConstraint("email = lower(email)", name="email_lowercase"),
+        CheckConstraint("session_version >= 0", name="session_version_non_negative"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -32,3 +33,5 @@ class User(Base):
     preferred_channel: Mapped[Channel] = mapped_column(str_enum(Channel, "user_channel"))
     created_at: Mapped[created_at_column]
     last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Copied into every session token; logout increments it, which ends all of the user's sessions.
+    session_version: Mapped[int] = mapped_column(default=0, server_default="0")

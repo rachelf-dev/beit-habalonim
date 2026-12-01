@@ -21,9 +21,19 @@ class Settings(BaseSettings):
     app_env: str = "development"
     database_url: str = "postgresql+asyncpg://beit:beit@localhost:5432/beit_habalonim"
     test_database_url: str = "postgresql+asyncpg://beit:beit@localhost:5432/beit_habalonim_test"
+    # Signs customer session tokens and hashes login codes. At least 32 characters.
     secret_key: str = ""
     session_lifetime_days: int = 30
+    # Browsers accept Secure cookies on http://localhost, so this stays true outside tests.
+    session_cookie_secure: bool = True
     cors_origins: str = "http://localhost:5173"
+
+    # Customer login with one-time codes (SPEC 4.1 and 5.5).
+    login_code_ttl_minutes: int = 10
+    login_code_max_attempts: int = 5
+    login_code_resend_cooldown_seconds: int = 60
+    login_code_max_per_identifier_per_hour: int = 5
+    login_code_max_per_ip_per_hour: int = 20
 
     # Email ("smtp", or "fake" for development and tests).
     email_provider: str = "smtp"
@@ -51,6 +61,23 @@ class Settings(BaseSettings):
     notification_poll_seconds: float = 5.0
     notification_lease_seconds: float = 120.0
     notification_batch_size: int = 20
+
+    @property
+    def allowed_origins(self) -> list[str]:
+        return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+
+
+MIN_SECRET_KEY_LENGTH = 32
+
+
+def require_secret_key(settings: Settings) -> str:
+    """SECRET_KEY, or a clear error when it is missing or too short."""
+    if len(settings.secret_key) < MIN_SECRET_KEY_LENGTH:
+        raise RuntimeError(
+            f"SECRET_KEY must be set to at least {MIN_SECRET_KEY_LENGTH} characters "
+            '(generate one with: python -c "import secrets; print(secrets.token_urlsafe(48))")'
+        )
+    return settings.secret_key
 
 
 @lru_cache

@@ -41,8 +41,6 @@ from app.notifications.channels import (
 )
 from app.notifications.templates import required_params
 
-LOGIN_CODE_MINUTES = 10
-
 DELIVERY_TYPE_LABELS_HE: Mapping[DeliveryType, str] = {
     DeliveryType.PICKUP: "איסוף עצמי",
     DeliveryType.DELIVERY: "משלוח",
@@ -73,7 +71,7 @@ class NotificationService:
     async def send_login_code(
         self, identifier: str, identifier_type: IdentifierType, code: str
     ) -> None:
-        params = {"code": code, "minutes": str(LOGIN_CODE_MINUTES)}
+        params = {"code": code, "minutes": str(self._settings.login_code_ttl_minutes)}
         await self.enqueue(
             login_code_recipient(identifier, identifier_type), NotificationType.LOGIN_CODE, params
         )

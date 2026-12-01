@@ -56,7 +56,8 @@ _TEMPLATES: Mapping[NotificationType, _Template] = {
         params=("code", "minutes"),
         # Must be approved in the WhatsApp "authentication" category.
         whatsapp_name="login_code",
-        subject=lambda p: f"קוד הכניסה שלך: {p['code']}",
+        # No code in the subject: subjects show up in lock-screen and inbox previews.
+        subject=lambda p: f"קוד הכניסה שלך ל{STORE_NAME_HE}",
         lines=lambda p: (
             f"קוד הכניסה שלך ל{STORE_NAME_HE} הוא: {p['code']}",
             f"הקוד תקף ל-{p['minutes']} דקות ולשימוש חד-פעמי.",

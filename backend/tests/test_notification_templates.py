@@ -62,7 +62,9 @@ def test_every_type_renders_whatsapp_template(notification_type: NotificationTyp
 
 def test_login_code_template_content() -> None:
     email = render_email(NotificationType.LOGIN_CODE, {"code": "987654", "minutes": "10"})
-    assert "987654" in email.subject
+    assert "987654" not in email.subject
+    assert "987654" in email.text
+    assert "987654" in email.html
     assert "10 דקות" in email.text
 
     whatsapp = render_whatsapp(NotificationType.LOGIN_CODE, {"code": "987654", "minutes": "10"})

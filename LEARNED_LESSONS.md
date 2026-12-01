@@ -28,3 +28,8 @@ Format:
 - **Description:** Notification tests failed with `sqlalchemy.exc.MissingGreenlet` when they read `order.id` after a helper re-queried the outbox.
 - **Cause:** The helper called `session.expire_all()` to see rows the worker changed through its own sessions. That also expired `order`, and reading an expired attribute triggers a lazy load, which cannot run implicitly on an `AsyncSession`.
 - **Solution:** Refresh only the rows being queried, with `.execution_options(populate_existing=True)`. Never `expire_all()` in async code that still reads other objects; use `await session.refresh(obj)` when one object needs a reload.
+
+## Test client sent an old session cookie after a new login
+- **Description:** In the logout test, a new login after a hand-set cookie still got 401 from `/api/auth/me`.
+- **Cause:** `client.cookies.set(name, value)` stores the cookie with no domain. The server's `Set-Cookie` is stored separately under `testserver`, so the httpx jar held two `bh_session` cookies and sent both. The server read the stale one.
+- **Solution:** Call `client.cookies.clear()` before a test logs in again after setting a cookie by hand (or set it with `domain="testserver"`).

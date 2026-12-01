@@ -320,8 +320,9 @@ async def test_worker_sends_and_logs_success(
     assert await worker.run_once() == 2
 
     assert [(m.to, m.message.subject) for m in email.sent] == [
-        ("a@example.com", "קוד הכניסה שלך: 654321")
+        ("a@example.com", "קוד הכניסה שלך לבית הבלונים")
     ]
+    assert "654321" in email.sent[0].message.text
     assert [(m.to, m.message.template_name, m.message.params) for m in whatsapp.sent] == [
         ("+972501234567", "login_code", ("654321", "10"))
     ]
