@@ -1,12 +1,12 @@
 """Developer Header
-HE: שירות ההתראות האחיד: לכל אירוע (קוד כניסה, הזמנה חדשה, אישור, תשלום, שינוי סטטוס, הודעת צ'אט)
-HE: הוא בוחר נמענים ושומר שורה בתיבת היוצאים באותה טרנזקציה של הפעולה; עובד הרקע שולח אחרי ה-commit.
-HE: ישמש את ההתחברות (משימה 4), ההזמנות (משימה 8), הצ'אט (משימה 9) וניהול ההזמנות (משימה 11); אין לו
-HE: נקודות קצה.
+HE: שירות ההתראות האחיד: לכל אירוע (קוד כניסה, הזמנה חדשה, אישור, תשלום, שינוי סטטוס, הודעת צ'אט,
+HE: משוב מהאתר) הוא בוחר נמענים ושומר שורה בתיבת היוצאים באותה טרנזקציה של הפעולה; עובד הרקע שולח
+HE: אחרי ה-commit. משמש את ההתחברות (משימה 4), את POST /api/feedback, ההזמנות (משימה 8), הצ'אט
+HE: (משימה 9) וניהול ההזמנות (משימה 11); אין לו נקודות קצה.
 EN: The single notification service: for each event (login code, new order, approval, payment,
-EN: status change, chat message) it picks recipients and adds an outbox row in the caller's
-EN: transaction; the background worker sends it after commit. Used by login (Task 4), orders
-EN: (Task 8), chat (Task 9) and admin order management (Task 11); no endpoints.
+EN: status change, chat message, site feedback) it picks recipients and adds an outbox row in the
+EN: caller's transaction; the background worker sends it after commit. Used by login (Task 4),
+EN: POST /api/feedback, orders (Task 8), chat (Task 9) and admin order management (Task 11).
 """
 
 from collections.abc import Mapping
@@ -39,7 +39,7 @@ from app.notifications.channels import (
     customer_recipient,
     login_code_recipient,
 )
-from app.notifications.templates import required_params
+from app.notifications.templates import EMAIL_ONLY_TYPES, required_params
 
 DELIVERY_TYPE_LABELS_HE: Mapping[DeliveryType, str] = {
     DeliveryType.PICKUP: "איסוף עצמי",
@@ -127,6 +127,18 @@ class NotificationService:
                 {"order_id": str(order.id), "customer_name": order.customer_name_snapshot},
             )
 
+    async def notify_feedback(self, params: Mapping[str, str]) -> bool:
+        """Site feedback to the admin, by email only (no WhatsApp template).
+
+        Returns False when ADMIN_EMAIL is not configured (the miss is logged).
+        """
+        address = admin_channels(self._settings)[Channel.EMAIL]
+        if not address:
+            self._log_missing_admin_address(Channel.EMAIL, NotificationType.FEEDBACK)
+            return False
+        await self.enqueue(Recipient(Channel.EMAIL, address), NotificationType.FEEDBACK, params)
+        return True
+
     # ----- Building blocks ----------------------------------------------------------------
 
     async def enqueue(
@@ -136,6 +148,8 @@ class NotificationService:
         params: Mapping[str, str],
     ) -> NotificationOutbox:
         """Add one outbox row to the session. It is sent only if the caller commits."""
+        if recipient.channel is Channel.WHATSAPP and notification_type in EMAIL_ONLY_TYPES:
+            raise ValueError(f"{notification_type} is sent by email only")
         missing = [name for name in required_params(notification_type) if not params.get(name)]
         if missing:
             raise ValueError(f"{notification_type} is missing params: {missing}")

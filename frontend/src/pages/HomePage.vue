@@ -1,27 +1,35 @@
 <!--
 Developer Header
-HE: עמוד הבית (שלד זמני); יוחלף בבאנר ובגריד קטגוריות במשימה 6.
-HE: אין קריאות API כרגע; מקושר מהנתיב "/".
-EN: Home page (temporary shell); replaced by the banner and category grid in Task 6.
-EN: No API calls yet; linked from the "/" route.
+HE: עמוד הבית (SPEC 5.1): באנר ראשי וגריד הקטגוריות; הכותרת, התפריט, התחתית והרכיבים הצפים מגיעים מ-App.vue.
+HE: נתיב "/"; הקטגוריות מ-GET /api/categories, וכל כרטיסייה מקשרת ל-/category/:id.
+EN: Home page (SPEC 5.1): main banner and the category grid; the header, menu, footer and floating
+EN: elements come from App.vue. Route "/"; categories from GET /api/categories, each tile links to
+EN: /category/:id.
 -->
 <script setup lang="ts">
 import DevHeader from '../components/dev/DevHeader.vue'
+import CategoryGrid from '../components/home/CategoryGrid.vue'
+import HeroBanner from '../components/home/HeroBanner.vue'
 </script>
 
 <template>
-  <main class="home">
+  <div class="container home">
     <DevHeader
-      he="עמוד הבית: שלד זמני עד משימה 6. אין כאן פעולות עדיין."
-      en="Home page: temporary shell until Task 6. No actions yet."
-      links="route: / | API: none"
+      name="HomePage"
+      he="עמוד הבית: באנר ראשי וגריד קטגוריות."
+      en="Home page: main banner and category grid."
+      links="route: / | API: GET /api/categories"
     />
-    <h1>בית הבלונים</h1>
-  </main>
+    <HeroBanner />
+    <CategoryGrid />
+  </div>
 </template>
 
 <style scoped lang="scss">
 .home {
-  padding: var(--margin);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+  padding-block-start: var(--space-md);
 }
 </style>

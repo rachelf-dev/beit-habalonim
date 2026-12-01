@@ -1,0 +1,22 @@
+// Developer Header
+// HE: נקודות השבירה של הפריסה (מובייל, טאבלט, מחשב) מתוך DESIGN.md, כמשתנים ומיקסינים לשאילתות מדיה.
+// HE: משמש את הרכיבים דרך @use ו-@include; אין קריאות API. יושב מחוץ ל-tokens.scss כי @media לא קורא
+// HE: משתני CSS.
+// EN: Layout breakpoints (mobile, tablet, desktop) from DESIGN.md, as variables and mixins for media
+// EN: queries. Used by components through @use and @include; no API calls. Kept out of tokens.scss
+// EN: because @media cannot read CSS variables, and @use of tokens.scss would repeat its :root block.
+
+$tablet: 641px;
+$desktop: 1025px;
+
+@mixin tablet {
+  @media (width >= #{$tablet}) {
+    @content;
+  }
+}
+
+@mixin desktop {
+  @media (width >= #{$desktop}) {
+    @content;
+  }
+}

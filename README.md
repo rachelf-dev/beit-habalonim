@@ -40,6 +40,17 @@ Online store for helium balloons and pralines (Hebrew, RTL). Product spec: `SPEC
 - 5 failed logins lock the account for 15 minutes, and an IP is limited to 20 failed logins per hour (`ADMIN_LOGIN_*` and `ADMIN_LOCKOUT_MINUTES` in `.env`).
 - Every admin endpoint is mounted through `protected_router` in `backend/app/api/admin/__init__.py`, which requires an admin session. Add new admin routers there.
 
+## Public endpoints and feedback
+- `GET /api/categories` (visible categories in display order) and `GET /api/store` (store name, phone, address and weekly opening hours; 404 until the settings row exists, which the seed creates).
+- `POST /api/feedback`: the floating feedback bubble. Any visitor may send it (no login). Message 2 to 1000 characters, optional phone or email for a reply, and the page path. It goes to `ADMIN_EMAIL` by **email only** (no WhatsApp) and is not stored in a table. If `ADMIN_EMAIL` is empty, the attempt is recorded as failed in `notification_log`. Limits: `FEEDBACK_MAX_PER_IP_PER_HOUR` (kept in process memory, reset on restart) and `FEEDBACK_MAX_PER_HOUR` site-wide (counted in the outbox).
+
+## Frontend
+- `src/styles/tokens.scss` is the only place for design values (CSS variables from the prose of `design/DESIGN.md`). Breakpoints are SCSS mixins in `src/styles/_breakpoints.scss` (`@include bp.tablet { … }`), because `@media` cannot read CSS variables. Stylelint rejects hex colors, named colors and color functions everywhere else, and only CSS logical properties are allowed (RTL).
+- Shared classes in `src/styles/base.scss`: `.container`, `.btn` (`--primary`, `--ghost`, `--link`, `--block`), `.field` and its parts.
+- API calls go through `src/api/client.ts`, which adds the `X-CSRF-Token` header on writes and turns errors into Hebrew messages (never server internals).
+- Every page and component has a Developer Header comment, and, in development mode, a small collapsible "DEV" tag (`DevHeader`). Leaf components rendered inside links or buttons (icons, illustrations, category tiles) keep only the comment.
+- Routes not built yet (`/category/:id`, `/cart`, `/privacy`, `/terms`) show a temporary "coming soon" page.
+
 ## Test and lint
 - Backend: `cd backend && uv run pytest && uv run ruff check . && uv run ruff format --check . && uv run mypy app alembic tests`
 - Frontend: `cd frontend && npm run test && npm run lint && npm run build`

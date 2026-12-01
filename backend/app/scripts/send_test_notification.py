@@ -24,7 +24,7 @@ from app.models.notifications import NotificationOutbox
 from app.notifications.channels import Recipient
 from app.notifications.providers.factory import build_providers
 from app.notifications.service import NotificationService
-from app.notifications.templates import SAMPLE_PARAMS
+from app.notifications.templates import EMAIL_ONLY_TYPES, SAMPLE_PARAMS
 from app.notifications.worker import NotificationWorker
 
 E164 = re.compile(r"^\+[1-9][0-9]{7,14}$")
@@ -92,6 +92,13 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 
     types = list(NotificationType) if args.type == "all" else [NotificationType(args.type)]
+    if args.to.channel is Channel.WHATSAPP:
+        skipped = [t for t in types if t in EMAIL_ONLY_TYPES]
+        types = [t for t in types if t not in EMAIL_ONLY_TYPES]
+        for notification_type in skipped:
+            print(f"{notification_type.value:<26} skipped (email only)")
+        if not types:
+            sys.exit(0)
     failures = asyncio.run(send_test(types, args.to))
     sys.exit(1 if failures else 0)
 

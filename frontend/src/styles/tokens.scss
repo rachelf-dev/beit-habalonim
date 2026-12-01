@@ -1,19 +1,24 @@
 // Developer Header
-// HE: קובץ משתני העיצוב היחיד של האתר; הערכים נלקחים מגוף design/DESIGN.md.
-// HE: משמש את כל הרכיבים; אין קריאות API.
-// EN: The single design-tokens file; values come from the prose of design/DESIGN.md.
-// EN: Used by every component; no API calls.
+// HE: קובץ משתני העיצוב היחיד של האתר (צבעים, טיפוגרפיה, ריווח, רדיוסים, צללים ומידות); הערכים נלקחים
+// HE: מגוף design/DESIGN.md והאפיון גובר עליו. משמש את כל הרכיבים; אין קריאות API.
+// EN: The single design-tokens file (colors, typography, spacing, radii, shadows and sizes); values
+// EN: come from the prose of design/DESIGN.md, and SPEC.md wins over it. Used by every component;
+// EN: no API calls. Breakpoints are in _breakpoints.scss: CSS variables cannot be used in @media.
+
+@use 'breakpoints' as bp;
 
 :root {
   // Surfaces
-  --color-page-bg: #fffbf7;
+  --color-page-bg: #fffbf7; // SPEC 2: warm cream, not the lavender of the generated list
   --color-surface: #fff;
   --color-surface-tint: #fff7f0;
+  --color-backdrop: rgb(43 45 66 / 45%); // modal backdrop: text-primary at 45%
 
   // Text
   --color-text-primary: #2b2d42;
-  --color-text-secondary: #5a5d75;
+  --color-text-secondary: #5a5d75; // also the input placeholder color
   --color-text-gold: #8a6234;
+  --color-on-action: #fff;
 
   // Actions and accents
   --color-action-primary: #c93f5b;
@@ -25,12 +30,39 @@
   --color-border-soft: #e8dfd8;
   --color-disabled-bg: #f0ece9;
   --color-out-of-stock-text: #5f6170; // SPEC 2: not #9496A1, for contrast
+  --color-disabled-text: var(--color-out-of-stock-text); // same contrast rule as out of stock
   --color-success: #2e7d32;
   --color-warning: #d97706; // icons and backgrounds only, never text
   --color-error: #d32f2f;
+  --color-error-bg: #fff0f2; // "stock alert" background
 
-  // Typography
+  // Typography: Rubik; sizes and line heights of the DESIGN.md type roles
   --font-family: 'Rubik', system-ui, sans-serif;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-size-headline-xl: 1.875rem; // 30px mobile, 40px desktop
+  --line-height-headline-xl: 2.5rem;
+  --font-size-headline-lg: 1.5rem; // 24px mobile, 32px desktop
+  --line-height-headline-lg: 2rem;
+  --font-size-headline-md: 1.375rem;
+  --line-height-headline-md: 1.875rem;
+  --font-size-headline-sm: 1.125rem;
+  --line-height-headline-sm: 1.625rem;
+  --font-size-body-lg: 1.125rem;
+  --line-height-body-lg: 1.75rem;
+  --font-size-body-md: 1rem;
+  --line-height-body-md: 1.5rem;
+  --font-size-body-sm: 0.875rem;
+  --line-height-body-sm: 1.25rem;
+  --font-size-label-lg: 0.9375rem;
+  --line-height-label-lg: 1.25rem;
+  --font-size-label-md: 0.8125rem;
+  --line-height-label-md: 1.125rem;
+  --font-size-label-sm: 0.6875rem;
+  --line-height-label-sm: 0.875rem;
+  --letter-spacing-label-sm: 0.02em; // the only tracked style (Hebrew degrades with tracking)
 
   // Spacing
   --space-xs: 0.25rem;
@@ -40,6 +72,7 @@
   --space-xl: 2.5rem;
   --margin: 1rem;
   --gutter: 1rem;
+  --container-max: 80rem; // 1280px desktop canvas
 
   // Radii
   --radius-base: 0.5rem;
@@ -47,18 +80,39 @@
   --radius-specialty: 1.5rem;
   --radius-pill: 9999px;
 
+  // Borders, controls and focus
+  --border-hairline: 1px solid var(--color-border-soft);
+  --border-input-width: 1.5px;
+  --control-height: 3rem; // 48px touch target
+  --icon-button-size: 2.75rem; // 44px minimum touch target
+  --focus-glow: 0 0 0 3px rgb(201 63 91 / 12%); // input focus ring from DESIGN.md
+  --focus-outline: 2px solid var(--color-action-primary); // keyboard focus on everything else
+  --focus-outline-offset: 2px;
+
   // Elevation
   --shadow-card: 0 4px 16px -2px rgb(43 45 66 / 5%), 0 1px 3px 0 rgb(43 45 66 / 3%);
   --shadow-hover: 0 12px 28px -4px rgb(201 63 91 / 8%), 0 4px 10px -1px rgb(43 45 66 / 4%);
   --shadow-overlay: 0 16px 36px -6px rgb(43 45 66 / 12%);
+  --lift-hover: translateY(-2px);
+  --press-scale: scale(0.98);
 
-  @media (width >= 641px) {
+  // Motion and layers
+  --transition-fast: 150ms ease;
+  --z-header: 10;
+  --z-floating: 20;
+  --z-modal: 30;
+
+  @include bp.tablet {
     --margin: 2rem;
     --gutter: 1.5rem;
   }
 
-  @media (width >= 1025px) {
+  @include bp.desktop {
     --margin: 3rem;
     --gutter: 2rem;
+    --font-size-headline-xl: 2.5rem;
+    --line-height-headline-xl: 3.25rem;
+    --font-size-headline-lg: 2rem;
+    --line-height-headline-lg: 2.625rem;
   }
 }

@@ -58,3 +58,5 @@ class NotificationType(StrEnum):
     ORDER_STATUS_CHANGED = "order_status_changed"
     CHAT_MESSAGE_TO_CUSTOMER = "chat_message_to_customer"
     CHAT_MESSAGE_TO_ADMIN = "chat_message_to_admin"
+    # Site feedback or a bug report from the floating bubble; to the admin by email only.
+    FEEDBACK = "feedback"

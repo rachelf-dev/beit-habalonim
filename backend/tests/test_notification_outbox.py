@@ -44,7 +44,9 @@ ADMIN_PHONE = "+972509999999"
 
 class FakeClock:
     def __init__(self) -> None:
-        self.now = datetime(2026, 12, 1, 10, 0, tzinfo=UTC)
+        # Starts a minute after the real clock: enqueue() stamps next_attempt_at with the real
+        # time, so a fixed date makes every new row "not due" once that date has passed.
+        self.now = datetime.now(UTC).replace(microsecond=0) + timedelta(minutes=1)
 
     def __call__(self) -> datetime:
         return self.now

@@ -1,8 +1,8 @@
 // Developer Header
-// HE: סגנונות בסיס: איפוס, כיוון RTL וגופן; טוען את משתני העיצוב.
+// HE: סגנונות בסיס: איפוס, כיוון RTL, גופן, פוקוס מקלדת ומחלקות עזר משותפות (מכל, כפתורים, שדות).
 // HE: משמש את כל האפליקציה; אין קריאות API.
-// EN: Base styles: reset, RTL direction and font; loads the design tokens.
-// EN: Used by the whole app; no API calls.
+// EN: Base styles: reset, RTL direction, font, keyboard focus and shared helper classes (container,
+// EN: buttons, fields). Used by the whole app; no API calls.
 
 @use './tokens';
 
@@ -12,12 +12,186 @@
   box-sizing: border-box;
 }
 
+html {
+  text-size-adjust: 100%;
+}
+
 body {
   margin: 0;
   background: var(--color-page-bg);
   color: var(--color-text-primary);
   font-family: var(--font-family);
-  font-size: 1rem;
-  line-height: 1.5;
+  font-size: var(--font-size-body-md);
+  line-height: var(--line-height-body-md);
   text-align: start;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+img,
+svg {
+  display: block;
+  max-inline-size: 100%;
+}
+
+:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-outline-offset);
+}
+
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.container {
+  inline-size: 100%;
+  max-inline-size: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--margin);
+}
+
+// ----- Buttons (DESIGN.md "Buttons") -----
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  min-block-size: var(--control-height);
+  padding-inline: var(--space-lg);
+  border: none;
+  border-radius: var(--radius-base);
+  font-size: var(--font-size-label-lg);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-label-lg);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    transform var(--transition-fast);
+
+  &:disabled {
+    background: var(--color-disabled-bg);
+    color: var(--color-disabled-text);
+    cursor: not-allowed;
+  }
+
+  &:active:not(:disabled) {
+    transform: var(--press-scale);
+  }
+}
+
+.btn--primary {
+  background: var(--color-action-primary);
+  color: var(--color-on-action);
+
+  &:hover:not(:disabled) {
+    background: var(--color-action-primary-hover);
+  }
+}
+
+.btn--ghost {
+  background: transparent;
+  color: var(--color-text-primary);
+
+  &:hover:not(:disabled) {
+    background: var(--color-surface-tint);
+  }
+}
+
+.btn--link {
+  min-block-size: auto;
+  padding: var(--space-xs);
+  background: transparent;
+  color: var(--color-text-gold);
+  font-weight: var(--font-weight-medium);
+  text-decoration: underline;
+
+  &:disabled {
+    background: transparent;
+  }
+}
+
+.btn--block {
+  inline-size: 100%;
+}
+
+// ----- Form fields (DESIGN.md "Form Inputs & Selectors") -----
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.field__label {
+  font-size: var(--font-size-label-lg);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-label-lg);
+}
+
+.field__input {
+  inline-size: 100%;
+  min-block-size: var(--control-height);
+  padding-block: var(--space-sm);
+  padding-inline: var(--space-md);
+  border: var(--border-input-width) solid var(--color-border-soft);
+  border-radius: var(--radius-base);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-body-md);
+
+  &::placeholder {
+    color: var(--color-text-secondary);
+  }
+
+  &:focus,
+  &:focus-visible {
+    border-color: var(--color-action-primary);
+    outline: none;
+    box-shadow: var(--focus-glow);
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--color-error);
+  }
+
+  &:disabled {
+    background: var(--color-disabled-bg);
+    color: var(--color-disabled-text);
+  }
+}
+
+.field__help {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-body-sm);
+  line-height: var(--line-height-body-sm);
+}
+
+.field__error {
+  color: var(--color-error);
+  font-size: var(--font-size-body-sm);
+  line-height: var(--line-height-body-sm);
 }

@@ -1,9 +1,11 @@
 """Developer Header
 HE: תבניות ההודעות בעברית לכל סוג התראה: אימייל (נושא, טקסט ו-HTML מימין לשמאל) ותבנית וואטסאפ
-HE: מאושרת (שם, שפה ופרמטרים לפי הסדר). כל ההודעות עסקיות, בלי תוכן שיווקי.
+HE: מאושרת (שם, שפה ופרמטרים לפי הסדר); משוב מהאתר נשלח באימייל בלבד. כל ההודעות עסקיות, בלי תוכן
+HE: שיווקי.
 HE: משמש את עובד ההתראות (worker.py) ואת פקודת הבדיקה; אין לו נקודות קצה.
 EN: Hebrew message templates for every notification type: email (subject, plain text and RTL HTML)
-EN: and an approved WhatsApp template (name, language and ordered parameters). Transactional only.
+EN: and an approved WhatsApp template (name, language and ordered parameters); site feedback is
+EN: email only. Transactional only.
 EN: Used by the notification worker (worker.py) and the test-send command; no endpoints.
 """
 
@@ -43,7 +45,8 @@ class TemplateError(ValueError):
 class _Template:
     # Parameter names, in the order the approved WhatsApp template expects them.
     params: tuple[str, ...]
-    whatsapp_name: str
+    # None for email-only types, which have no approved WhatsApp template.
+    whatsapp_name: str | None
     subject: Callable[[Mapping[str, str]], str]
     # Body lines; shared by email and the WhatsApp preview.
     lines: Callable[[Mapping[str, str]], tuple[str, ...]]
@@ -124,7 +127,25 @@ _TEMPLATES: Mapping[NotificationType, _Template] = {
             "אפשר להשיב בממשק הניהול.",
         ),
     ),
+    NotificationType.FEEDBACK: _Template(
+        params=("message", "contact", "page", "sender"),
+        whatsapp_name=None,
+        subject=lambda p: f"משוב חדש מהאתר ({p['page']})",
+        lines=lambda p: (
+            "התקבל משוב או דיווח על תקלה מבועת המשוב באתר.",
+            f"עמוד: {p['page']}",
+            f"שולח: {p['sender']}",
+            f"פרטי קשר לחזרה: {p['contact']}",
+            "תוכן ההודעה:",
+            *p["message"].splitlines(),
+        ),
+    ),
 }
+
+# Types sent by email only (no WhatsApp template exists for them).
+EMAIL_ONLY_TYPES = frozenset(
+    t for t, template in _TEMPLATES.items() if template.whatsapp_name is None
+)
 
 # Example parameters for every type, used by the test-send command and the tests.
 SAMPLE_PARAMS: Mapping[NotificationType, Mapping[str, str]] = {
@@ -148,6 +169,12 @@ SAMPLE_PARAMS: Mapping[NotificationType, Mapping[str, str]] = {
     NotificationType.ORDER_STATUS_CHANGED: {"order_id": "1001", "status": "מוכנה לאיסוף"},
     NotificationType.CHAT_MESSAGE_TO_CUSTOMER: {"order_id": "1001"},
     NotificationType.CHAT_MESSAGE_TO_ADMIN: {"order_id": "1001", "customer_name": "ישראל ישראלי"},
+    NotificationType.FEEDBACK: {
+        "message": "כפתור החיפוש לא מגיב בטלפון.",
+        "contact": "dana@example.com",
+        "page": "/",
+        "sender": "מבקר/ת שלא התחבר/ה",
+    },
 }
 
 
@@ -182,6 +209,8 @@ def render_whatsapp(
     notification_type: NotificationType, params: Mapping[str, str]
 ) -> WhatsAppMessage:
     template = _template(notification_type, params)
+    if template.whatsapp_name is None:
+        raise TemplateError(f"{notification_type} is sent by email only")
     return WhatsAppMessage(
         template_name=template.whatsapp_name,
         language=WHATSAPP_LANGUAGE,

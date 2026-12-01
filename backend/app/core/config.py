@@ -42,6 +42,11 @@ class Settings(BaseSettings):
     admin_login_max_failures_per_ip_per_hour: int = 20
     admin_session_lifetime_hours: int = 24
 
+    # Site feedback bubble (POST /api/feedback). The per-IP count is kept in process memory, the
+    # site-wide count in the notification outbox.
+    feedback_max_per_ip_per_hour: int = 5
+    feedback_max_per_hour: int = 30
+
     # Email ("smtp", or "fake" for development and tests).
     email_provider: str = "smtp"
     smtp_host: str = "localhost"

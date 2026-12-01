@@ -25,6 +25,7 @@ from app.notifications.providers.factory import ProviderConfigError, build_provi
 from app.notifications.providers.fake import FakeEmailProvider, FakeWhatsAppProvider
 from app.notifications.providers.smtp import SmtpEmailProvider
 from app.notifications.templates import (
+    EMAIL_ONLY_TYPES,
     SAMPLE_PARAMS,
     TemplateError,
     render_email,
@@ -49,7 +50,9 @@ def test_every_type_renders_email_in_hebrew(notification_type: NotificationType)
     assert not any(word in email.text for word in MARKETING_WORDS)
 
 
-@pytest.mark.parametrize("notification_type", list(NotificationType))
+@pytest.mark.parametrize(
+    "notification_type", [t for t in NotificationType if t not in EMAIL_ONLY_TYPES]
+)
 def test_every_type_renders_whatsapp_template(notification_type: NotificationType) -> None:
     params = SAMPLE_PARAMS[notification_type]
     message = render_whatsapp(notification_type, params)
@@ -58,6 +61,23 @@ def test_every_type_renders_whatsapp_template(notification_type: NotificationTyp
     assert message.template_name
     assert message.params == tuple(params[name] for name in required_params(notification_type))
     assert HEBREW.search(message.preview)
+
+
+def test_feedback_is_email_only() -> None:
+    assert EMAIL_ONLY_TYPES == {NotificationType.FEEDBACK}
+    with pytest.raises(TemplateError):
+        render_whatsapp(NotificationType.FEEDBACK, SAMPLE_PARAMS[NotificationType.FEEDBACK])
+
+
+def test_feedback_email_keeps_message_lines() -> None:
+    params = {
+        **SAMPLE_PARAMS[NotificationType.FEEDBACK],
+        "message": "שורה ראשונה\nשורה <b>שנייה</b>",
+    }
+    email = render_email(NotificationType.FEEDBACK, params)
+    assert "שורה ראשונה\nשורה <b>שנייה</b>" in email.text
+    assert "<b>" not in email.html
+    assert email.html.count("<p ") == len(email.text.splitlines())
 
 
 def test_login_code_template_content() -> None:
