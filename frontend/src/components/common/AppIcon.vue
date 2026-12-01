@@ -10,7 +10,18 @@ EN: the color of the surrounding text. No API calls; used by the header, login m
 // component keeps only the comment header above.
 import { computed } from 'vue'
 
-export type IconName = 'search' | 'user' | 'cart' | 'close' | 'chat' | 'balloon' | 'logout' | 'back'
+export type IconName =
+  | 'search'
+  | 'user'
+  | 'cart'
+  | 'close'
+  | 'chat'
+  | 'balloon'
+  | 'logout'
+  | 'back'
+  | 'plus'
+  | 'minus'
+  | 'check'
 
 const props = withDefaults(defineProps<{ name: IconName; size?: number }>(), { size: 24 })
 
@@ -28,6 +39,9 @@ const PATHS: Record<IconName, string[]> = {
   logout: ['M10 5H5v14h5', 'M14 8l-4 4 4 4', 'M10 12h10'],
   // Points to the inline end: right-to-left "back" is a right-pointing arrow flipped by the layout.
   back: ['M15 6l-6 6 6 6'],
+  plus: ['M12 5v14', 'M5 12h14'],
+  minus: ['M5 12h14'],
+  check: ['M5 12.5l4.5 4.5L19 7.5'],
 }
 const paths = computed(() => PATHS[props.name])
 </script>

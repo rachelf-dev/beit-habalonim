@@ -2,11 +2,12 @@
 HE: נקודת הכניסה של שרת FastAPI; יוצרת את האפליקציה, מחברת את הנתבים, מחזירה שגיאות קלט בעברית
 HE: ומפעילה ועוצרת את עובד ההתראות ב-lifespan.
 HE: מחברת את GET /api/health, את /api/auth/* (התחברות לקוחות), את /api/admin/* (ממשק הניהול), את
-HE: GET /api/categories, GET /api/store ו-POST /api/feedback, ובמשימות הבאות את שאר נקודות הקצה.
+HE: הקטלוג (/api/categories, /api/products), GET /api/store ו-POST /api/feedback, ובמשימות הבאות
+HE: את שאר נקודות הקצה.
 EN: FastAPI entry point; creates the app, mounts the routers, returns input errors in Hebrew, and
 EN: starts and stops the notification worker in the lifespan. Mounts GET /api/health,
-EN: /api/auth/* (customer login), /api/admin/* (admin panel), GET /api/categories, GET /api/store
-EN: and POST /api/feedback now, and the remaining endpoints in later tasks.
+EN: /api/auth/* (customer login), /api/admin/* (admin panel), the catalog (/api/categories,
+EN: /api/products), GET /api/store and POST /api/feedback now, and the rest in later tasks.
 """
 
 from collections.abc import AsyncIterator

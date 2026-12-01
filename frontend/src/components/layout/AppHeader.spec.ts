@@ -1,12 +1,12 @@
 /* Developer Header
- * HE: בדיקות לכותרת: הלוגו מקשר הביתה, החיפוש מושבת, כפתור האזור האישי פותח את חלון ההתחברות כשאין חיבור
+ * HE: בדיקות לכותרת: הלוגו מקשר הביתה, החיפוש מוביל ל-/search, כפתור האזור האישי פותח את חלון ההתחברות כשאין חיבור
  * HE: ותפריט עם יציאה למחובר, ותג מספר הפריטים בעגלה. מחליפות את מודולי ה-API במודולים מדומים.
- * EN: Tests for the header: the logo links home, search is disabled, the account button opens the
+ * EN: Tests for the header: the logo links home, search opens /search, the account button opens the
  * EN: login modal when logged out and a menu with logout when logged in, and the cart count badge.
  * EN: The API modules are mocked.
  */
 import { flushPromises } from '@vue/test-utils'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { useAuthStore } from '../../stores/auth'
 import { useCartStore } from '../../stores/cart'
@@ -28,15 +28,16 @@ vi.mock('../../api/public', () => ({
   },
 }))
 
+beforeEach(() => localStorage.clear())
 afterEach(() => vi.clearAllMocks())
 
 describe('AppHeader', () => {
-  it('links the logo home, disables search and shows the category menu', async () => {
+  it('links the logo home and shows search and the category menu', async () => {
     const { wrapper } = await mountApp(AppHeader)
     await flushPromises()
 
     expect(wrapper.get('a.logo').attributes('href')).toBe('/')
-    expect(wrapper.get('#site-search').attributes('disabled')).toBeDefined()
+    expect(wrapper.get('#site-search').attributes('disabled')).toBeUndefined()
     expect(wrapper.get('nav[aria-label="קטגוריות"] a').attributes('href')).toBe('/category/1')
   })
 
@@ -82,9 +83,38 @@ describe('AppHeader', () => {
     expect(cartLink().find('.badge').exists()).toBe(false)
     expect(cartLink().attributes('aria-label')).toBe('עגלת קניות, ריקה')
 
-    useCartStore().itemCount = 3
+    const cart = useCartStore()
+    for (const productId of [1, 2, 3]) {
+      cart.addLine({
+        productId,
+        productName: 'בלון',
+        optionIds: [],
+        optionLabels: [],
+        customText: null,
+        quantity: 2,
+      })
+    }
     await flushPromises()
     expect(cartLink().get('.badge').text()).toBe('3')
     expect(cartLink().attributes('aria-label')).toBe('עגלת קניות, 3 פריטים')
+  })
+
+  it('searches from the header and shows the current query', async () => {
+    const { wrapper, router } = await mountApp(AppHeader)
+    const input = wrapper.get<HTMLInputElement>('#site-search')
+
+    await input.setValue('  בלון לב ')
+    await wrapper.get('[data-testid="search-form"]').trigger('submit')
+    // The catalog page is lazy-loaded, so navigation can take longer than one flush.
+    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('search'))
+    expect(router.currentRoute.value.query).toEqual({ q: 'בלון לב' })
+
+    await router.push({ name: 'search', query: { q: 'מספר' } })
+    await flushPromises()
+    expect(input.element.value).toBe('מספר')
+
+    await input.setValue('   ')
+    await wrapper.get('[data-testid="search-form"]').trigger('submit')
+    await vi.waitFor(() => expect(router.currentRoute.value.query).toEqual({}))
   })
 })

@@ -53,3 +53,13 @@ Format:
 - **Description:** The admin role test walked `app.routes` to find every `/api/admin` endpoint and found none.
 - **Cause:** FastAPI 0.165 keeps an included router as one private `_IncludedRouter` entry instead of copying its routes into `app.routes`.
 - **Solution:** List endpoints from the public OpenAPI schema (`app.openapi()["paths"]`), as `tests/test_admin_auth.py` does. Do not rely on `app.routes` or FastAPI's private routing classes. An endpoint with `include_in_schema=False` is missing from that list, so admin endpoints stay in the schema.
+
+## Header search test saw the old route after submitting
+- **Description:** In `AppHeader.spec.ts`, after submitting the search form and calling `flushPromises()`, the route was still `home` instead of `search`.
+- **Cause:** The catalog page is a lazy route (`() => import(...)`). The router waits for that dynamic import, and the import (with SCSS compile in Vitest) takes longer than one `flushPromises()`.
+- **Solution:** Wait for the result instead of a fixed number of ticks: `await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('search'))`. Any test that navigates to a lazy route should wait this way.
+
+## `prettier --write src` marked every frontend file as modified
+- **Description:** After formatting new files with `npx prettier --write src`, `git status` listed about 30 untouched files as modified, with an empty `git diff`.
+- **Cause:** The repository uses `core.autocrlf=true`, so working copies have CRLF. Prettier's default `endOfLine: "lf"` rewrote them to LF. The normalized content was identical, so only the working copy changed.
+- **Solution:** Run Prettier only on the files you changed (`npx prettier --write <files>`), and restore stray files with `git checkout -- <file>`. `git diff --name-only` does not list them (no content change), so take the list from `git status --porcelain`.

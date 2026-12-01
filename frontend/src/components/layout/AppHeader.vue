@@ -1,14 +1,15 @@
 <!--
 Developer Header
-HE: הכותרת העליונה: לוגו שמקשר לעמוד הבית, שורת חיפוש (מושבתת עד משימה 7), כפתור האזור האישי (פותח את
+HE: הכותרת העליונה: לוגו שמקשר לעמוד הבית, שורת חיפוש שמובילה ל-/search, כפתור האזור האישי (פותח את
 HE: חלון ההתחברות, או תפריט עם יציאה למחובר) ועגלה עם מספר פריטים, ותפריט הקטגוריות מתחתיה.
-HE: מקשר ל-/ ול-/cart; קורא ל-POST /api/auth/logout דרך מאגר auth.
-EN: Top header: logo linking home, search bar (disabled until Task 7), account button (opens the
+HE: מקשר ל-/, ל-/search ול-/cart; קורא ל-POST /api/auth/logout דרך מאגר auth.
+EN: Top header: logo linking home, search bar that opens /search, account button (opens the
 EN: login modal, or a menu with logout when logged in) and the cart with its item count, with the
-EN: category menu below. Links to / and /cart; calls POST /api/auth/logout through the auth store.
+EN: category menu below. Links to /, /search and /cart; calls POST /api/auth/logout via the auth store.
 -->
 <script setup lang="ts">
 import { onBeforeUnmount, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 
 import { ApiError, GENERIC_ERROR } from '../../api/client'
 import { useAuthStore } from '../../stores/auth'
@@ -19,6 +20,22 @@ import CategoryNav from './CategoryNav.vue'
 
 const auth = useAuthStore()
 const cart = useCartStore()
+const route = useRoute()
+const router = useRouter()
+
+const searchText = ref('')
+watch(
+  () => (route.name === 'search' ? route.query.q : undefined),
+  (q) => {
+    searchText.value = typeof q === 'string' ? q : ''
+  },
+  { immediate: true },
+)
+
+function search(): void {
+  const q = searchText.value.trim()
+  router.push(q ? { name: 'search', query: { q } } : { name: 'search' })
+}
 
 const menuOpen = ref(false)
 const menuRoot = ref<HTMLElement | null>(null)
@@ -72,18 +89,19 @@ onBeforeUnmount(() => {
         <span class="logo__text">בית הבלונים</span>
       </RouterLink>
 
-      <form class="search" role="search" @submit.prevent>
+      <form class="search" role="search" data-testid="search-form" @submit.prevent="search">
         <label for="site-search" class="visually-hidden">חיפוש מוצרים</label>
         <AppIcon name="search" :size="20" class="search__icon" />
         <input
           id="site-search"
+          v-model="searchText"
           class="search__input"
           type="search"
-          placeholder="החיפוש יהיה זמין בקרוב"
-          disabled
-          aria-describedby="site-search-note"
+          name="q"
+          maxlength="100"
+          placeholder="חיפוש בלון, צבע או מספר…"
+          enterkeyhint="search"
         />
-        <span id="site-search-note" class="visually-hidden">החיפוש עדיין לא פעיל באתר.</span>
       </form>
 
       <div class="actions">
@@ -125,9 +143,9 @@ onBeforeUnmount(() => {
     <CategoryNav />
     <DevHeader
       name="AppHeader"
-      he="כותרת: לוגו, חיפוש (מושבת), אזור אישי/התחברות ועגלה, ותפריט קטגוריות."
-      en="Header: logo, search (disabled), account/login and cart, plus the category menu."
-      links="routes: /, /cart | API: POST /api/auth/logout"
+      he="כותרת: לוגו, חיפוש מוצרים, אזור אישי/התחברות ועגלה, ותפריט קטגוריות."
+      en="Header: logo, product search, account/login and cart, plus the category menu."
+      links="routes: /, /search?q, /cart | API: POST /api/auth/logout"
     />
   </header>
 </template>
@@ -212,13 +230,14 @@ onBeforeUnmount(() => {
   background: var(--color-page-bg);
   font-size: var(--font-size-body-sm);
 
-  &:disabled {
-    color: var(--color-disabled-text);
-    cursor: not-allowed;
+  &::placeholder {
+    color: var(--color-text-secondary);
   }
 
-  &::placeholder {
-    color: var(--color-disabled-text);
+  &:focus-visible {
+    border-color: var(--color-action-primary);
+    outline: none;
+    box-shadow: var(--focus-glow);
   }
 }
 

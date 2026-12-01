@@ -110,6 +110,29 @@ PRODUCTS = (
         description="קופסת פרלינים מעוצבת.",
         base_price=Decimal("45.00"),
     ),
+    ProductSeed(
+        category="שקוף",
+        name="בלון בובו שקוף",
+        description="בלון שקוף עם נוצות או קונפטי בפנים.",
+        base_price=Decimal("35.00"),
+        groups=(
+            GroupSeed("מילוי", True, (("קונפטי זהב", ZERO), ("נוצות לבנות", Decimal("5.00")))),
+            GroupSeed("סרט", False, (("סרט זהב", Decimal("3.00")), ("סרט כסף", Decimal("3.00")))),
+        ),
+    ),
+    ProductSeed(
+        category="זרי שולחן",
+        name="מעמד בלונים לשולחן",
+        description="מעמד שולחני עם בלון אחד מעל משקולת מעוצבת.",
+        base_price=Decimal("22.00"),
+        groups=(GroupSeed("צבע", True, (("תכלת", ZERO), ("ורוד", ZERO), ("לבן", ZERO))),),
+    ),
+    ProductSeed(
+        category="מיילרים",
+        name="מיילר כוכב",
+        description="בלון מיילר בצורת כוכב.",
+        base_price=Decimal("18.00"),
+    ),
 )
 
 DEV_OPENING_HOURS = {
